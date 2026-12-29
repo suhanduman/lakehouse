@@ -125,6 +125,10 @@ singleuser:
       ports: [{port: 8443}]
     - to: [{podSelector: {matchLabels: {app.kubernetes.io/name: polaris, app.kubernetes.io/instance: polaris}}}]
       ports: [{port: 8181}]
+    # OpenShift DNS: Service 53'ü dinler ama pod'lar 5353'tedir; OVN politikayı yönlendirme sonrası adrese uygular.
+    # Chart'ın DNS kuralı yalnız 53 olduğundan bu kural olmadan not defteri hub'ın adını çözemez ve açılmaz.
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: openshift-dns}}}]
+      ports: [{port: 5353, protocol: UDP}, {port: 5353, protocol: TCP}]
 scheduling:   # OpenShift SCC (bkz. hub)
   userScheduler: {enabled: true, containerSecurityContext: {runAsUser: null, runAsGroup: null}}
   userPlaceholder: {containerSecurityContext: {runAsUser: null, runAsGroup: null}}
